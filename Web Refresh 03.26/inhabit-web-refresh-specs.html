@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inhabit — Web Dashboard Refresh · Dev Handoff</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+    background: #F2F3F7;
+    color: #1A1E35;
+    padding: 48px 32px 80px;
+    line-height: 1.5;
+  }
+
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* ── TYPOGRAPHY ── */
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+  h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; margin-bottom: 16px; color: #1A1E35; }
+  h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #8A8FA8; margin-bottom: 12px; }
+  p  { font-size: 13.5px; color: #5A5F7A; line-height: 1.6; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 2px solid #E0E2EE;
+  }
+  .page-header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .meta-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .tag-blue   { background: #EEF2FB; color: #395FD0; }
+  .tag-green  { background: #D1FAE5; color: #059669; }
+  .tag-gray   { background: #E8EAF2; color: #4A4F6A; }
+  .page-header p { font-size: 14.5px; color: #5A5F7A; margin-top: 8px; max-width: 580px; }
+
+  /* ── SECTION ── */
+  .spec-section {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #E2E4EE;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(30,40,100,.06);
+  }
+  .spec-section-header {
+    padding: 18px 24px 16px;
+    border-bottom: 1px solid #E8EAF2;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .spec-section-header h2 { margin-bottom: 0; }
+  .spec-section-header p { font-size: 13px; color: #8A8FA8; }
+  .spec-body { padding: 20px 24px; }
+  .spec-body + .spec-body { border-top: 1px solid #E8EAF2; }
+
+  /* ── SPEC TABLE ── */
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .spec-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #8A8FA8;
+    padding: 0 12px 10px 0;
+    border-bottom: 1px solid #E8EAF2;
+  }
+  .spec-table td {
+    padding: 9px 12px 9px 0;
+    border-bottom: 1px solid #F0F1F7;
+    vertical-align: top;
+    color: #1A1E35;
+  }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .spec-table td:first-child { color: #5A5F7A; font-weight: 500; width: 200px; }
+  .spec-table td:last-child { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: #2847A8; }
+  .spec-table td.plain { font-family: inherit; font-size: 13px; color: #1A1E35; }
+  .spec-table td.note  { font-family: inherit; font-size: 12.5px; color: #D97706; font-style: italic; }
+
+  /* ── SWATCH ── */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .swatch {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,.07);
+  }
+  .swatch-color { height: 40px; }
+  .swatch-info { padding: 8px 10px; background: white; }
+  .swatch-name { font-size: 11.5px; font-weight: 600; color: #1A1E35; }
+  .swatch-hex  { font-size: 11px; font-family: 'SF Mono', monospace; color: #8A8FA8; margin-top: 1px; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #F5F6FA;
+    border: 1px solid #E2E4EE;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #2847A8;
+    overflow-x: auto;
+    margin: 12px 0;
+    white-space: pre;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 14px 0 4px;
+  }
+  .callout-warn  { background: #FEF3C7; border: 1px solid #FCD34D; color: #92400E; }
+  .callout-info  { background: #EEF2FB; border: 1px solid #C7D4F5; color: #2847A8; }
+  .callout-green { background: #D1FAE5; border: 1px solid #6EE7B7; color: #065F46; }
+  .callout-icon  { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+  .callout strong { font-weight: 700; display: block; margin-bottom: 2px; }
+
+  /* ── SUB-LABEL ── */
+  .sub-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #8A8FA8;
+    margin: 20px 0 8px;
+  }
+  .sub-label:first-child { margin-top: 0; }
+
+  /* ── COMPONENT PREVIEW ── */
+  .preview-wrap {
+    background: #F5F6FA;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 12px 0;
+    border: 1px solid #E2E4EE;
+  }
+
+  /* ── GRID DIAGRAM ── */
+  .grid-diagram {
+    display: grid;
+    gap: 4px;
+    margin: 12px 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: #5A5F7A;
+    text-align: center;
+  }
+  .grid-cell {
+    border-radius: 6px;
+    padding: 10px 8px;
+    border: 1.5px dashed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gc-blue   { background: #EEF2FB; border-color: #395FD0; color: #395FD0; }
+  .gc-orange { background: #FEF0E7; border-color: #F56913; color: #F56913; }
+  .gc-gray   { background: #F5F6FA; border-color: #D0D3E2; color: #8A8FA8; }
+  .gc-green  { background: #D1FAE5; border-color: #059669; color: #059669; }
+  .gc-pink   { background: #FAE8FF; border-color: #D946EF; color: #D946EF; }
+  .span2 { grid-column: 1 / -1; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: #E8EAF2; margin: 18px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══════════════════════════════════════
+       PAGE HEADER
+  ═══════════════════════════════════════ -->
+  <div class="page-header">
+    <div class="page-header-meta">
+      <span class="meta-tag tag-blue">Inhabit</span>
+      <span class="meta-tag tag-green">Web · Org Dashboard</span>
+      <span class="meta-tag tag-gray">Dev Handoff v1.0</span>
+    </div>
+    <h1>Web Dashboard Refresh</h1>
+    <p>Component specs and implementation notes for the redesigned organization home screen. Reference file: <strong>inhabit-web-refresh-final.html</strong></p>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       1. DESIGN TOKENS
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>1. Design Tokens</h2>
+    </div>
+
+    <div class="spec-body">
+      <h3>Colors</h3>
+      <div class="swatch-grid">
+        <div class="swatch">
+          <div class="swatch-color" style="background:#395FD0;"></div>
+          <div class="swatch-info"><div class="swatch-name">Blue</div><div class="swatch-hex">#395FD0</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#2847A8;"></div>
+          <div class="swatch-info"><div class="swatch-name">Blue Dark</div><div class="swatch-hex">#2847A8</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#EEF2FB;"></div>
+          <div class="swatch-info"><div class="swatch-name">Blue Light</div><div class="swatch-hex">#EEF2FB</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#F56913;"></div>
+          <div class="swatch-info"><div class="swatch-name">Orange</div><div class="swatch-hex">#F56913</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#FEF0E7;"></div>
+          <div class="swatch-info"><div class="swatch-name">Orange Light</div><div class="swatch-hex">#FEF0E7</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#D946EF;"></div>
+          <div class="swatch-info"><div class="swatch-name">Pink</div><div class="swatch-hex">#D946EF</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#FAE8FF;"></div>
+          <div class="swatch-info"><div class="swatch-name">Pink Light</div><div class="swatch-hex">#FAE8FF</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#059669;"></div>
+          <div class="swatch-info"><div class="swatch-name">Green</div><div class="swatch-hex">#059669</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#D1FAE5;"></div>
+          <div class="swatch-info"><div class="swatch-name">Green Light</div><div class="swatch-hex">#D1FAE5</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#F5F6FA;border:1px solid #E8EAF2;"></div>
+          <div class="swatch-info"><div class="swatch-name">Gray 100</div><div class="swatch-hex">#F5F6FA</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#E8EAF2;"></div>
+          <div class="swatch-info"><div class="swatch-name">Gray 200</div><div class="swatch-hex">#E8EAF2</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#8A8FA8;"></div>
+          <div class="swatch-info"><div class="swatch-name">Gray 500</div><div class="swatch-hex">#8A8FA8</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#4A4F6A;"></div>
+          <div class="swatch-info"><div class="swatch-name">Gray 700</div><div class="swatch-hex">#4A4F6A</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#1A1E35;"></div>
+          <div class="swatch-info"><div class="swatch-name">Gray 900</div><div class="swatch-hex">#1A1E35</div></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>Typography, Shadows &amp; Radii</h3>
+      <table class="spec-table">
+        <thead><tr><th>Token</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Font family</td><td>-apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif</td></tr>
+          <tr><td>Page background</td><td>#F5F6FA</td></tr>
+          <tr><td>--radius-sm</td><td>8px</td></tr>
+          <tr><td>--radius</td><td>12px</td></tr>
+          <tr><td>--radius-lg</td><td>16px</td></tr>
+          <tr><td>--shadow-sm</td><td>0 1px 3px rgba(30,40,100,.07), 0 1px 2px rgba(30,40,100,.05)</td></tr>
+          <tr><td>--shadow-md</td><td>0 4px 12px rgba(30,40,100,.09), 0 2px 4px rgba(30,40,100,.06)</td></tr>
+          <tr><td>--shadow-lg</td><td>0 10px 28px rgba(30,40,100,.12), 0 4px 8px rgba(30,40,100,.07)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       2. PAGE LAYOUT
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>2. Page Layout</h2>
+    </div>
+    <div class="spec-body">
+      <table class="spec-table">
+        <thead><tr><th>Property</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Max width</td><td>1080px, centered</td></tr>
+          <tr><td>Page padding</td><td>28px 28px 60px</td></tr>
+          <tr><td>Background</td><td>#F5F6FA (--gray-100)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label" style="margin-top:20px;">Content grid</div>
+      <div class="grid-diagram" style="grid-template-columns: 1fr 1fr;">
+        <div class="grid-cell gc-orange span2">Alerts / Status — full width</div>
+        <div class="grid-cell gc-blue">Updates — left col</div>
+        <div class="grid-cell gc-pink">Surveys — right col</div>
+        <div class="grid-cell gc-green span2">Events — full width</div>
+      </div>
+      <div class="code-block">/* Content grid */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.content-grid .full-width { grid-column: 1 / -1; }</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       3. TOP NAVIGATION
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>3. Top Navigation</h2>
+    </div>
+    <div class="spec-body">
+      <table class="spec-table">
+        <thead><tr><th>Element</th><th>Spec</th></tr></thead>
+        <tbody>
+          <tr><td>Nav bar</td><td>white bg, border-bottom: 1px solid #E8EAF2, padding: 0 20px, height: 52px</td></tr>
+          <tr><td>Logo mark</td><td>28×28px, border-radius: 8px, blue gradient bg, white star SVG 14×14px</td></tr>
+          <tr><td>Logo text</td><td>"inhabit", 17px/700, #1A1E35</td></tr>
+          <tr><td>Nav tabs</td><td>padding: 6px 14px, border-radius: 8px, font-size: 13px/600</td></tr>
+          <tr><td>Tab inactive</td><td>color: #8A8FA8, background: transparent</td></tr>
+          <tr><td>Tab active</td><td>color: #395FD0, background: #EEF2FB</td></tr>
+          <tr><td>Tab badge</td><td>14px/700, white text, #395FD0 bg, border-radius: 10px, padding: 1px 6px</td></tr>
+          <tr><td>Icon buttons (right)</td><td>34×34px, border-radius: 8px, SVG icons 16×16px, stroke-width: 1.7</td></tr>
+          <tr><td>Notification dot</td><td>8×8px, #EF4444, border: 2px solid white, position: absolute top-right of bell</td></tr>
+          <tr><td>Avatar placeholder</td><td>32×32px, border-radius: 50%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       4. ORG HEADER CARD
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>4. Org Header Card</h2>
+    </div>
+    <div class="spec-body">
+      <div class="sub-label">Card shell</div>
+      <table class="spec-table">
+        <thead><tr><th>Property</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Background</td><td>linear-gradient(135deg, #2847A8 0%, #395FD0 45%, #4F74E0 100%)</td></tr>
+          <tr><td>Border radius</td><td>16px</td></tr>
+          <tr><td>Padding</td><td>28px 32px</td></tr>
+          <tr><td>Box shadow</td><td>--shadow-lg</td></tr>
+          <tr><td>Margin bottom</td><td>20px</td></tr>
+          <tr><td>Orb ::before</td><td class="plain">240×240px, top: -60px, right: -60px, radial-gradient white 12% → transparent</td></tr>
+          <tr><td>Orb ::after</td><td class="plain">200×200px, bottom: -50px, left: 200px, radial-gradient #64B4FF 14% → transparent</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label">Org identity row</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Avatar</td><td>64×64px, border-radius: 50%, white ring: box-shadow 0 0 0 3px white + drop shadow</td></tr>
+          <tr><td>Org name</td><td>22px/700/white, letter-spacing: -0.3px</td></tr>
+          <tr><td>Org meta</td><td>13px, rgba(255,255,255,.65), flex row, gap: 12px, SVG icons 12×12px</td></tr>
+          <tr><td>Growth pill</td><td>background: rgba(16,185,129,.25), color: #6EE7B7, font-size: 10px/600, padding: 2px 6px, border-radius: 10px</td></tr>
+          <tr><td>"View Public Profile"</td><td>Ghost white button: border 1.5px rgba(255,255,255,.30), bg rgba(255,255,255,.12), backdrop-filter: blur(8px), 7px 16px padding, 8px radius</td></tr>
+          <tr><td>"Edit Profile"</td><td>Solid white button: white bg, blue text (#395FD0), 600 weight, box-shadow: 0 2px 8px rgba(0,0,0,.10), 7px 16px padding, 8px radius</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label">Stats bar</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Container</td><td>flex row, background: rgba(255,255,255,.10), border-radius: 10px, border: 1px solid rgba(255,255,255,.15), overflow: hidden, margin-top: 22px</td></tr>
+          <tr><td>Dividers</td><td>border-right: 1px solid rgba(255,255,255,.12) on all but last</td></tr>
+          <tr><td>Stat label</td><td>11px/500/uppercase, rgba(255,255,255,.55), letter-spacing: 0.2px</td></tr>
+          <tr><td>Stat value</td><td>18px/700/white, letter-spacing: -0.3px</td></tr>
+          <tr><td>Remaining text</td><td>13px/400, opacity: .6, inline after value</td></tr>
+          <tr><td>Stat sub</td><td>11px, rgba(255,255,255,.50)</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:8px;">4 stats: <strong>Updates</strong>, <strong>Events</strong>, <strong>Surveys</strong>, <strong>Alerts / Status</strong></p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       5. QUICK CREATE ROW
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>5. Quick Create Row</h2>
+      <p>4-card action row below the org header, above the content grid</p>
+    </div>
+    <div class="spec-body">
+      <div class="sub-label">Grid container</div>
+      <div class="code-block">.quick-create {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}</div>
+
+      <div class="sub-label">Card shell</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Background</td><td>white</td></tr>
+          <tr><td>Border</td><td>1.5px solid #E8EAF2</td></tr>
+          <tr><td>Border radius</td><td>12px</td></tr>
+          <tr><td>Padding</td><td>16px 18px</td></tr>
+          <tr><td>Shadow</td><td>--shadow-sm</td></tr>
+          <tr><td>Hover</td><td>--shadow-md, translateY(-1px)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label">Card contents</div>
+      <table class="spec-table">
+        <thead><tr><th>Element</th><th>Spec</th></tr></thead>
+        <tbody>
+          <tr><td>Icon container</td><td>38×38px, border-radius: 10px, colored light bg (see table below)</td></tr>
+          <tr><td>Title</td><td>13.5px/600/#1A1E35</td></tr>
+          <tr><td>Sub-text</td><td>11.5px/#8A8FA8, single-line ellipsis</td></tr>
+          <tr><td>Plus badge</td><td>24×24px, border-radius: 6px, colored bg + text (see table below), font-size: 16px/300</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label">Content type colors &amp; icons</div>
+      <table class="spec-table">
+        <thead><tr><th>Type</th><th>Icon bg</th><th>Icon stroke</th><th>Icon</th><th>Plus bg / color</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Add Update</td>
+            <td>#EEF2FB</td>
+            <td class="plain" style="color:#395FD0">#395FD0</td>
+            <td class="plain">News/document — rect 2×3→16×15 rx2, lines at y7, y10, y13 (short at y13)</td>
+            <td>#EEF2FB / #395FD0</td>
+          </tr>
+          <tr>
+            <td>Add Event</td>
+            <td>#D1FAE5</td>
+            <td class="plain" style="color:#059669">#059669</td>
+            <td class="plain">Calendar — rect with grid lines and tick marks at top</td>
+            <td>#D1FAE5 / #059669</td>
+          </tr>
+          <tr>
+            <td>Add Survey</td>
+            <td>#FAE8FF</td>
+            <td class="plain" style="color:#D946EF">#D946EF</td>
+            <td class="plain">Chat bubble — path with tail at bottom-left</td>
+            <td>#FAE8FF / #D946EF</td>
+          </tr>
+          <tr>
+            <td>Add Alert</td>
+            <td>#FEF0E7</td>
+            <td class="plain" style="color:#F56913">#F56913</td>
+            <td class="plain">Star / alert — 5-point star path</td>
+            <td>#FEF0E7 / #F56913</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div><strong>Disabled state (Surveys at limit)</strong>When remaining count is 0, the plus badge opacity drops to 0.4 and cursor becomes <code>not-allowed</code>. The card remains visible but non-interactive.</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:18px;">Section label above quick create</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Text</td><td class="plain">"Share to Brookline's resident app"</td></tr>
+          <tr><td>Style</td><td>13px/600/#8A8FA8, letter-spacing: 0.03em, text-transform: uppercase</td></tr>
+          <tr><td>Padding</td><td>18px 0 6px</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       6. SECTION CARDS (SHARED)
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>6. Section Cards — Shared Pattern</h2>
+      <p>All four content sections (Alerts, Updates, Surveys, Events) share this shell</p>
+    </div>
+    <div class="spec-body">
+      <table class="spec-table">
+        <thead><tr><th>Element</th><th>Spec</th></tr></thead>
+        <tbody>
+          <tr><td>Card</td><td>white bg, border-radius: 16px, border: 1px solid #E8EAF2, box-shadow: --shadow-sm, <strong>overflow: hidden</strong></td></tr>
+          <tr><td>Section header</td><td>padding: 16px 20px 14px, flex row space-between, border-bottom: 1px solid #E8EAF2</td></tr>
+          <tr><td>Color dot</td><td>8×8px circle, flex-shrink: 0. Colors: blue/orange/green/pink/gray per section</td></tr>
+          <tr><td>Section title</td><td>14px/700/#1A1E35, letter-spacing: -0.1px</td></tr>
+          <tr><td>Count badge</td><td>11px/600/#8A8FA8, background: #F5F6FA, padding: 2px 7px, border-radius: 10px</td></tr>
+          <tr><td>"View all →"</td><td>12.5px/600/#395FD0, no underline, flex row gap: 3px, opacity: .85 → 1 on hover</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label">Nudge bar (usage limit notice)</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Height / padding</td><td>padding: 8px 20px, flex row space-between</td></tr>
+          <tr><td>Font</td><td>12px/500, colored text</td></tr>
+          <tr><td>Blue variant</td><td>bg: #EEF2FB, text: #395FD0, border-bottom: 1px solid #D6E0FA</td></tr>
+          <tr><td>Orange variant</td><td>bg: #FEF0E7, text: #F56913, border-bottom: 1px solid #FAD5BF</td></tr>
+          <tr><td>Pink variant</td><td>bg: #FAE8FF, text: #D946EF, border-bottom: 1px solid #F5C6FE</td></tr>
+          <tr><td>Nudge button</td><td>11.5px/600, padding: 4px 10px, border-radius: 6px, no border, colored solid bg + white text</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label">Standard content items (Updates, Surveys)</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Row padding</td><td>12px 20px</td></tr>
+          <tr><td>Layout</td><td>flex row, align-items: center, gap: 12px, border-bottom: 1px solid #E8EAF2</td></tr>
+          <tr><td>Thumbnail</td><td>40×40px, border-radius: 8px, flex-shrink: 0, colored light bg (matches section color)</td></tr>
+          <tr><td>Item body</td><td>flex: 1, <strong>min-width: 0</strong> (required for text truncation)</td></tr>
+          <tr><td>Org name</td><td>11px/600/#8A8FA8</td></tr>
+          <tr><td>Item title</td><td>13px/500/#1A1E35, white-space: nowrap, overflow: hidden, text-overflow: ellipsis</td></tr>
+          <tr><td>Meta row</td><td>11.5px/#8A8FA8, flex row, gap: 10px. Meta chips: flex row, gap: 3px</td></tr>
+          <tr><td>Item actions</td><td>flex row, gap: 5px, flex-shrink: 0</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label">Action buttons</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Default</td><td>padding: 5px 10px, border-radius: 6px, 11.5px/600, border: 1px solid #D0D3E2, white bg, #4A4F6A text, <strong>flex-shrink: 0, white-space: nowrap</strong></td></tr>
+          <tr><td>Primary</td><td>.action-btn-primary — blue bg (#395FD0), white text, blue border</td></tr>
+          <tr><td>Danger</td><td>.action-btn-danger — border: #FCA5A5, text: #DC2626, hover bg: #FEF2F2</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div><strong>Critical — action buttons must have flex-shrink: 0 + white-space: nowrap</strong>Without these, buttons collapse in narrow flex containers and get clipped by section-card's <code>overflow: hidden</code>.</div>
+      </div>
+
+      <div class="sub-label">Status badges</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Base</td><td>10.5px/600, padding: 2px 7px, border-radius: 10px, flex-shrink: 0, letter-spacing: 0.1px</td></tr>
+          <tr><td>.badge-active</td><td>bg: #D1FAE5, color: #059669</td></tr>
+          <tr><td>.badge-ended</td><td>bg: #E8EAF2, color: #8A8FA8</td></tr>
+          <tr><td>.badge-alert</td><td>bg: #FEF0E7, color: #F56913</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       7. ALERTS SECTION
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>7. Alerts Section</h2>
+      <p>Full-width, top priority — always first in the content grid</p>
+    </div>
+    <div class="spec-body">
+      <table class="spec-table">
+        <thead><tr><th>Element</th><th>Spec</th></tr></thead>
+        <tbody>
+          <tr><td>Section dot color</td><td>#F56913 (orange)</td></tr>
+          <tr><td>Alert item card</td><td>padding: 14px 20px, bg: #FEF0E7, border-radius: 10px, margin: 10px 16px</td></tr>
+          <tr><td>Item layout</td><td>flex row, <strong>align-items: center</strong>, gap: 12px</td></tr>
+          <tr><td>Alert icon</td><td>36×36px, bg: #F56913, border-radius: 8px, flex-shrink: 0, white SVG icon centered</td></tr>
+          <tr><td>Alert body</td><td>flex: 1</td></tr>
+          <tr><td>Alert title</td><td class="plain">13.5px/600/#1A1E35 — <strong>this is the actual alert text</strong>, wraps naturally (no truncation). Should go to 2 lines if long.</td></tr>
+          <tr><td>Alert sub</td><td class="plain">12px/#4A4F6A — <strong>date posted</strong>, e.g. "Posted March 5, 2026"</td></tr>
+          <tr><td>Edit button</td><td class="plain">Standard .action-btn — vertically centered via align-items: center on parent</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-label">Ended/expired alert state</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Row background</td><td>#F5F6FA (--gray-100)</td></tr>
+          <tr><td>Icon bg</td><td>#8A8FA8 (--gray-500)</td></tr>
+          <tr><td>Alert title color</td><td>#4A4F6A (--gray-700, dimmed)</td></tr>
+          <tr><td>Badge</td><td>.badge-ended — replaces Edit button for expired alerts</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       8. EVENTS SECTION
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>8. Events Section</h2>
+      <p>Full-width, 2×2 image card grid</p>
+    </div>
+    <div class="spec-body">
+      <div class="sub-label">Inner grid</div>
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div><strong>Use minmax(0, 1fr) — not 1fr</strong>Using plain <code>1fr 1fr</code> defaults to <code>minmax(auto, 1fr)</code>, which lets long event titles push a column wider than half the card. This squeezes the opposite column's action button to near-zero width, where it gets clipped by the section-card's <code>overflow: hidden</code>. Always use <code>minmax(0, 1fr)</code>.</div>
+      </div>
+      <div class="code-block">/* Events inner grid — MUST use minmax(0, 1fr) */
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+gap: 0;</div>
+
+      <div class="sub-label">Event row (invite-item)</div>
+      <table class="spec-table">
+        <tbody>
+          <tr><td>Padding</td><td>12px 20px</td></tr>
+          <tr><td>Layout</td><td>flex row, align-items: center, gap: 12px</td></tr>
+          <tr><td>Dividers</td><td>Left column: border-right 1px #E8EAF2. Bottom rows: border-top 1px #E8EAF2</td></tr>
+          <tr><td>Event thumbnail</td><td>68×56px, border-radius: 8px, flex-shrink: 0, bg: #E8EAF2 (or emoji placeholder, 24px)</td></tr>
+          <tr><td>Event title</td><td class="plain">13px/500/#1A1E35 — <strong>wraps to 2 lines max</strong>, NOT single-line ellipsis. Use -webkit-line-clamp: 2.</td></tr>
+          <tr><td>Meta row icons</td><td class="plain">👁 (eye emoji) + bookmark SVG + date text</td></tr>
+          <tr><td>Edit button</td><td class="plain">Standard .action-btn with flex-shrink: 0, white-space: nowrap — must always be fully visible</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ</span>
+        <div><strong>Event title CSS (override)</strong>The base <code>.item-title</code> is single-line ellipsis. Event rows override this to allow wrapping:</div>
+      </div>
+      <div class="code-block">.invite-item .item-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}</div>
+
+      <div class="sub-label">Bookmark (saved) icon — event meta</div>
+      <p style="margin-bottom:8px;">Replaces the heart emoji. Inline SVG, sized to match the eye emoji visually.</p>
+      <div class="code-block">&lt;svg width="11" height="13" viewBox="0 0 11 13" fill="none"
+     stroke="currentColor" stroke-width="1.5"
+     style="vertical-align:-2px"&gt;
+  &lt;path d="M1.5 1.5h8v10l-4-2.5-4 2.5z"/&gt;
+&lt;/svg&gt;</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       9. INTERACTION STATES
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>9. Interaction States</h2>
+    </div>
+    <div class="spec-body">
+      <table class="spec-table">
+        <thead><tr><th>Component</th><th>Hover</th><th>Active / Selected</th><th>Disabled</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Nav tab</td>
+            <td class="plain">—</td>
+            <td class="plain">bg: #EEF2FB, color: #395FD0</td>
+            <td class="plain">—</td>
+          </tr>
+          <tr>
+            <td>Icon button (nav)</td>
+            <td class="plain">bg: #F5F6FA</td>
+            <td class="plain">bg: #E8EAF2</td>
+            <td class="plain">—</td>
+          </tr>
+          <tr>
+            <td>Quick-create card</td>
+            <td class="plain">shadow-md, translateY(-1px)</td>
+            <td class="plain">—</td>
+            <td class="plain">Plus badge opacity .4, cursor: not-allowed</td>
+          </tr>
+          <tr>
+            <td>Content item row</td>
+            <td class="plain">bg: #F5F6FA</td>
+            <td class="plain">—</td>
+            <td class="plain">—</td>
+          </tr>
+          <tr>
+            <td>action-btn (default)</td>
+            <td class="plain">bg: #F5F6FA</td>
+            <td class="plain">—</td>
+            <td class="plain">—</td>
+          </tr>
+          <tr>
+            <td>action-btn-primary</td>
+            <td class="plain">bg: #2847A8</td>
+            <td class="plain">—</td>
+            <td class="plain">—</td>
+          </tr>
+          <tr>
+            <td>action-btn-danger</td>
+            <td class="plain">bg: #FEF2F2</td>
+            <td class="plain">—</td>
+            <td class="plain">—</td>
+          </tr>
+          <tr>
+            <td>Ghost white btn</td>
+            <td class="plain">bg: rgba(255,255,255,.20)</td>
+            <td class="plain">—</td>
+            <td class="plain">—</td>
+          </tr>
+          <tr>
+            <td>Solid white btn</td>
+            <td class="plain">opacity: .9</td>
+            <td class="plain">—</td>
+            <td class="plain">—</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 12px;">All transitions: <code>background .1s</code> or <code>.15s</code> ease.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       10. IMPLEMENTATION NOTES
+  ═══════════════════════════════════════ -->
+  <div class="spec-section">
+    <div class="spec-section-header">
+      <h2>10. Implementation Notes</h2>
+    </div>
+    <div class="spec-body">
+      <div class="callout callout-warn" style="margin-top:0;">
+        <span class="callout-icon">⚠</span>
+        <div><strong>section-card overflow: hidden</strong>All section cards use <code>overflow: hidden</code> to mask border-radius. Any flex children that can shrink to zero width will be invisibly clipped. Always use <code>flex-shrink: 0</code> on action buttons and <code>min-width: 0</code> on text containers.</div>
+      </div>
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div><strong>Events grid column sizing</strong>The events 2-column grid must use <code>minmax(0, 1fr)</code>, not plain <code>1fr</code>. See §8 for full explanation. This is the most common layout bug to introduce on this page.</div>
+      </div>
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ</span>
+        <div><strong>Org avatar image</strong>Replace the SVG placeholder with a real org logo. Recommended: 128×128px, square crop — displayed as a circle via border-radius: 50%.</div>
+      </div>
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ</span>
+        <div><strong>Event thumbnails</strong>Current mockup uses emoji placeholders (🍳 🍽 🤝 🎁). Replace with actual event cover images. Container is 68×56px with object-fit: cover and border-radius: 8px.</div>
+      </div>
+      <div class="callout callout-green">
+        <span class="callout-icon">✓</span>
+        <div><strong>Icon consistency</strong>All SVG icons in the design use stroke-width: 1.7 (nav, action icons) or 1.5 (small inline icons). Fill icons use solid paths. No icon libraries required — all icons are inline SVG paths.</div>
+      </div>
+      <div class="callout callout-green">
+        <span class="callout-icon">✓</span>
+        <div><strong>Reference file</strong>All specs above are implemented and visible in <strong>inhabit-web-refresh-final.html</strong>. Use it as the source of truth for exact measurements, gradients, and SVG paths.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Export button -->
+<button onclick="window.print()" style="position:fixed;bottom:28px;right:28px;z-index:9999;background:#395FD0;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(57,95,208,.35);display:flex;align-items:center;gap:8px;">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10v3h10v-3M8 2v7M5 6l3 3 3-3"/></svg>
+  Export as PDF
+</button>
+
+<style>
+@media print {
+  button[onclick] { display: none !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+
+</body>
+</html>
